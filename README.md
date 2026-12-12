@@ -20,6 +20,15 @@ hugo server -D
 
 也可以通过站点的 `/admin/`（Decap CMS）在线编辑，图片会上传到 `static/uploads/`。
 
+## 多语言
+
+站点有中文（默认，根路径）、English（`/en/`）、日本語（`/ja/`）三版，
+页面右上角切换，同一页面不混排语言。界面文案在 `i18n/{zh,en,ja}.yaml`，
+菜单与站点描述/关键词在 `hugo.toml` 的 `[languages.*]` 里。
+新增作品时除了中文 `.md`，还要补同名 `.en.md` 和 `.ja.md`
+（标题、分类、关键词、描述译好，`photos.image` 写同一个图片文件名），
+否则该作品只出现在中文版。
+
 ## 部署
 
 推送到 `main` 分支后，GitHub Actions 自动构建并发布到 `gh-pages` 分支（GitHub Pages）。

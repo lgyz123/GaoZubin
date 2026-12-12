@@ -6,6 +6,6 @@
       {{ partial "work-card.html" . }}
     {{ end }}
   </div>
-  <p class="section-more"><a class="btn-ghost" href="/albums/">查看全部作品</a></p>
+  <p class="section-more"><a class="btn-ghost" href="{{ "/albums/" | relLangURL }}">{{ T "viewAllWorks" }}</a></p>
 </div>
 {{ end }}

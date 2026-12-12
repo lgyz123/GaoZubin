@@ -2,34 +2,62 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   {{- $siteTitle := .Site.Title }}
-  {{- $pageTitle := cond .IsHome (printf "%s | 古风山水画 | 国画作品展示与收藏" $siteTitle) (printf "%s - %s" .Title $siteTitle) }}
-  {{- $desc := .Description | default .Site.Params.description }}
+  {{- $pageTitle := cond .IsHome (printf "%s | %s" $siteTitle (T "homeTitleSuffix")) (printf "%s - %s" .Title $siteTitle) }}
+  {{- /* 描述：页面 description > 第一张作品说明 > 站点描述 */}}
+  {{- $desc := .Description }}
+  {{- if not $desc }}
+    {{- with .Params.photos }}
+      {{- with (index . 0).desc }}{{ $desc = . | plainify | truncate 160 }}{{ end }}
+    {{- end }}
+  {{- end }}
+  {{- $desc = $desc | default .Site.Params.description }}
+  {{- /* 关键词：站点词 + 页面题材词合并去重 */}}
+  {{- $kw := .Site.Params.keywords | default slice }}
+  {{- with .Params.categories }}{{ $kw = union $kw . }}{{ end }}
+  {{- with .Params.keywords }}{{ $kw = union $kw . }}{{ end }}
   <title>{{ $pageTitle }}</title>
   <link rel="canonical" href="{{ .Permalink }}" />
+  {{- range .AllTranslations }}
+  <link rel="alternate" hreflang="{{ .Language.LanguageCode }}" href="{{ .Permalink }}" />
+  {{- end }}
+  {{- range .AllTranslations }}
+    {{- if eq .Language.Lang "zh" }}
+  <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}" />
+    {{- end }}
+  {{- end }}
   <meta name="description" content="{{ $desc | plainify }}" />
-  <meta name="keywords" content="{{ delimit (.Params.keywords | default .Site.Params.keywords) `, ` }}" />
+  <meta name="keywords" content="{{ delimit $kw `, ` }}" />
+  <meta name="author" content="{{ .Site.Params.artistName }}" />
   <meta name="theme-color" content="#f6f1e7" />
   {{ if .Params.private }}
     <meta name="robots" content="noindex, nofollow" />
   {{ else }}
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
   {{ end }}
   <link rel="icon" type="image/svg+xml" href="{{ "images/favicon.svg" | relURL }}" />
   <link rel="icon" type="image/png" href="{{ "images/favicon.png" | relURL }}" />
   <link rel="apple-touch-icon" sizes="180x180" href="{{ "images/apple-touch-icon.png" | relURL }}" />
-  {{- /* Open Graph */}}
+  {{- /* Open Graph 图片：作品页用本幅画，其余用代表作 */}}
   {{- $ogImage := "" }}
-  {{- with (site.GetPage "/albums").Resources.GetMatch "风起云涌.jpg" }}
+  {{- $ogSrc := "风起云涌.jpg" }}
+  {{- with .Params.photos }}{{ with (index . 0).image }}{{ if not (hasPrefix . "/") }}{{ $ogSrc = . }}{{ end }}{{ end }}{{ end }}
+  {{- with (site.GetPage "/albums").Resources.GetMatch $ogSrc }}
     {{- $ogImage = (.Resize "1200x jpg q82").Permalink }}
   {{- end }}
+  {{- $locale := dict "zh" "zh_CN" "en" "en_US" "ja" "ja_JP" }}
   <meta property="og:type" content="{{ cond (eq .Kind "page") "article" "website" }}" />
   <meta property="og:title" content="{{ $pageTitle }}" />
   <meta property="og:description" content="{{ $desc | plainify }}" />
   <meta property="og:url" content="{{ .Permalink }}" />
   <meta property="og:site_name" content="{{ $siteTitle }}" />
-  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale" content="{{ index $locale .Site.Language.Lang }}" />
+  {{ range .Translations }}<meta property="og:locale:alternate" content="{{ index $locale .Language.Lang }}" />
+  {{ end }}
   {{ with $ogImage }}<meta property="og:image" content="{{ . }}" />{{ end }}
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{ $pageTitle }}" />
+  <meta name="twitter:description" content="{{ $desc | plainify }}" />
+  {{ with $ogImage }}<meta name="twitter:image" content="{{ . }}" />{{ end }}
   {{ range .AlternativeOutputFormats -}}
     {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
   {{ end -}}
@@ -49,14 +77,32 @@
   }}
   {{ $js := resources.Get "js/main.js" | js.Build (dict "minify" true "params" $params) | resources.Fingerprint }}
   <script src="{{ $js.RelPermalink }}" defer></script>
+  {{- /* 结构化数据：首页画家+网站，作品页 VisualArtwork */}}
   {{ if .IsHome }}
     {{ $ld := dict
       "@context" "https://schema.org"
-      "@type" "Person"
-      "name" .Site.Params.artistName
-      "description" .Site.Params.artistBio
-      "url" .Site.BaseURL
-      "sameAs" (slice .Site.Params.social.douyin)
+      "@graph" (slice
+        (dict "@type" "WebSite" "name" $siteTitle "url" .Permalink
+              "inLanguage" .Language.LanguageCode "description" .Site.Params.description)
+        (dict "@type" "Person" "name" .Site.Params.artistName
+              "description" .Site.Params.artistBio "url" .Permalink
+              "sameAs" (slice .Site.Params.social.douyin)))
+    }}
+    <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+  {{ else if and (eq .Section "albums") (eq .Kind "page") }}
+    {{ $ld := dict
+      "@context" "https://schema.org"
+      "@type" "VisualArtwork"
+      "name" .Title
+      "description" ($desc | plainify)
+      "url" .Permalink
+      "image" $ogImage
+      "inLanguage" .Language.LanguageCode
+      "artform" "Painting"
+      "artMedium" "Ink and colour on paper"
+      "keywords" (delimit $kw ", ")
+      "creator" (dict "@type" "Person" "name" .Site.Params.artistName)
+      "isPartOf" (dict "@type" "WebSite" "name" $siteTitle "url" .Site.Home.Permalink)
     }}
     <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
   {{ end }}

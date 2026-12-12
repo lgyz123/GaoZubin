@@ -2,47 +2,47 @@
   <div class="home">
     <section class="hero">
       <div class="hero-text">
-        <h1>高祖兵 · 山水画廊</h1>
+        <h1>{{ T "heroTitle" }}</h1>
         <p class="hero-subtitle">
-          展示原创山水画作品，聚焦笔墨气韵与艺术表达。<br>
-          所有作品为独幅创作，不做复制或量产。<br>
-          部分作品接受收藏咨询，并接受少量私人定制创作（限名额）。
+          {{ T "heroLine1" }}<br>
+          {{ T "heroLine2" }}<br>
+          {{ T "heroLine3" }}
         </p>
         <p class="hero-actions">
-          <a class="btn-primary" href="/albums/">浏览全部作品</a>
-          <a class="btn-ghost" href="/contact/">收藏咨询</a>
+          <a class="btn-primary" href="{{ "/albums/" | relLangURL }}">{{ T "browseWorks" }}</a>
+          <a class="btn-ghost" href="{{ "/contact/" | relLangURL }}">{{ T "collectionInquiry" }}</a>
         </p>
       </div>
 
       <figure class="hero-image-wrap">
-        <a href="/albums/风起云涌/" aria-label="查看代表作品《风起云涌》">
+        <a href="{{ "/albums/风起云涌/" | relLangURL }}" aria-label="{{ T "viewWork" }}">
           {{ partial "painting-img.html" (dict
             "src" "风起云涌.jpg"
-            "alt" "高祖兵山水画《风起云涌》：云海环绕的峭峰与孤松"
+            "alt" (T "heroAlt")
             "sizes" "(max-width: 900px) 100vw, 520px"
             "eager" true) }}
         </a>
-        <figcaption>《风起云涌》 · 点击查看作品</figcaption>
+        <figcaption>{{ T "heroCaption" }}</figcaption>
       </figure>
     </section>
 
     <section class="artist-intro" aria-labelledby="artist-intro-title">
-      <h2 id="artist-intro-title">画家简介</h2>
+      <h2 id="artist-intro-title">{{ T "artistIntro" }}</h2>
       <p>{{ .Site.Params.artistBio }}</p>
-      <p><a href="/about/">了解画家 →</a></p>
+      <p><a href="{{ "/about/" | relLangURL }}">{{ T "learnArtist" }}</a></p>
     </section>
 
     <section class="albums-section" aria-labelledby="latest-title">
       <div class="section-head">
-        <h2 id="latest-title">最新作品</h2>
-        <a href="/albums/">全部 {{ len (where .Site.RegularPages "Section" "albums") }} 幅 →</a>
+        <h2 id="latest-title">{{ T "latestWorks" }}</h2>
+        <a href="{{ "/albums/" | relLangURL }}">{{ printf (T "allWorksCount") (len (where .Site.RegularPages "Section" "albums")) }}</a>
       </div>
       <div class="album-grid">
         {{ range first 12 (where .Site.RegularPages "Section" "albums").ByDate.Reverse }}
           {{ partial "work-card.html" . }}
         {{ end }}
       </div>
-      <p class="section-more"><a class="btn-ghost" href="/albums/">查看全部作品</a></p>
+      <p class="section-more"><a class="btn-ghost" href="{{ "/albums/" | relLangURL }}">{{ T "viewAllWorks" }}</a></p>
     </section>
   </div>
 {{ end }}

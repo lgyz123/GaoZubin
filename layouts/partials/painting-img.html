@@ -11,13 +11,20 @@
 {{- else }}
   {{- $res := (site.GetPage "/albums").Resources.GetMatch $src }}
   {{- if $res }}
-    {{- $w1 := $res.Resize "480x webp q80" }}
-    {{- $w2 := $res.Resize "800x webp q80" }}
-    {{- $w3 := $res.Resize "1200x webp q82" }}
-    <img src="{{ $w2.RelPermalink }}"
-         srcset="{{ $w1.RelPermalink }} 480w, {{ $w2.RelPermalink }} 800w, {{ $w3.RelPermalink }} 1200w"
+    {{- /* 只生成不超过原图宽度的版本，避免放大 */}}
+    {{- $srcset := slice }}
+    {{- $fallback := $res }}
+    {{- range slice 480 800 1200 }}
+      {{- if le . $res.Width }}
+        {{- $v := $res.Resize (printf "%dx webp q80" .) }}
+        {{- $srcset = $srcset | append (printf "%s %dw" $v.RelPermalink .) }}
+        {{- $fallback = $v }}
+      {{- end }}
+    {{- end }}
+    <img src="{{ $fallback.RelPermalink }}"
+         {{ with $srcset }}srcset="{{ delimit . ", " }}"{{ end }}
          sizes="{{ $sizes }}"
-         width="{{ $w2.Width }}" height="{{ $w2.Height }}"
+         width="{{ $fallback.Width }}" height="{{ $fallback.Height }}"
          alt="{{ $alt }}"
          {{ if .eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
          decoding="async"{{ with .class }} class="{{ . }}"{{ end }}>

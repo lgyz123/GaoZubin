@@ -348,3 +348,37 @@ a:hover { color: var(--ink); }
   }
   .album-card:hover { transform: none; }
 }
+
+/* ---------- 语言切换 ---------- */
+.lang-switch {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-left: auto;
+  margin-right: 0.5rem;
+  font-size: 0.92rem;
+}
+.lang-switch a {
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+.lang-switch a:hover { background: rgba(120, 90, 60, 0.12); color: var(--ink); }
+.lang-switch a.is-active {
+  background: var(--ink);
+  color: #fdf8ee;
+  font-weight: 600;
+}
+
+/* 英文标题不拉字距 */
+html[lang="en"] .hero-text h1,
+html[lang="en"] .section-head h2,
+html[lang="en"] .artist-intro h2,
+html[lang="en"] .album h1,
+html[lang="en"] .inquiry h2,
+html[lang="en"] .footer-brand {
+  letter-spacing: 0.02em;
+}

@@ -5,30 +5,35 @@
 
   {{ $pages := .Pages.ByDate.Reverse }}
 
-  {{/* 统计分类/关键词出现次数，只把常见题材做成筛选按钮，其余靠搜索 */}}
   {{ $counts := dict }}
   {{ range $pages }}
     {{ range union (.Params.categories | default slice) (.Params.keywords | default slice) }}
       {{ $counts = merge $counts (dict . (add (index $counts . | default 0) 1)) }}
     {{ end }}
   {{ end }}
-  {{ $facets := slice "山水" "写意山水" "设色山水" "水墨设色山水" "花鸟" "云海" "云雾意境" "横幅" "竖幅" "人物" "乡村田园" "瀑布" }}
+  {{ $facetMap := dict
+    "zh" (slice "山水" "写意山水" "设色山水" "水墨设色山水" "花鸟" "云海" "云雾意境" "横幅" "竖幅" "人物" "乡村田园" "瀑布")
+    "en" (slice "Landscape" "Xieyi Landscape" "Colour Landscape" "Ink & Colour Landscape" "Flowers & Birds" "Sea of Clouds" "Misty Atmosphere" "Horizontal Format" "Vertical Format" "Figures" "Countryside" "Waterfalls")
+    "ja" (slice "山水" "写意山水" "設色山水" "水墨設色山水" "花鳥" "雲海" "雲霧の意境" "横幅" "縦幅" "人物" "田園" "瀑布")
+  }}
+  {{ $facets := index $facetMap .Site.Language.Lang | default (index $facetMap "zh") }}
 
-  <section class="album-tools" aria-label="作品搜索与筛选">
+  <section class="album-tools" aria-label="{{ T "searchWorks" }}">
     <div class="album-search-wrapper">
-      <label class="visually-hidden" for="album-search">搜索作品</label>
+      <label class="visually-hidden" for="album-search">{{ T "searchWorks" }}</label>
       <input id="album-search" type="search" autocomplete="off"
-             placeholder="搜索标题 / 题材 / 描述…" />
+             placeholder="{{ T "searchPlaceholder" }}" />
     </div>
-    <div class="album-filters" role="group" aria-label="按题材筛选">
-      <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">全部</button>
+    <div class="album-filters" role="group" aria-label="{{ T "filterBySubject" }}">
+      <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">{{ T "filterAll" }}</button>
       {{ range $facets }}
         {{ if ge (index $counts . | default 0) 2 }}
           <button type="button" class="filter-btn" data-category="{{ . }}" aria-pressed="false">{{ . }}</button>
         {{ end }}
       {{ end }}
     </div>
-    <p class="album-count" id="album-count" role="status">共 {{ len $pages }} 幅作品</p>
+    <p class="album-count" id="album-count" role="status"
+       data-template="{{ T "workCountTemplate" }}">{{ printf (T "workCountTemplate") (len $pages) }}</p>
   </section>
 
   <div class="album-grid" id="album-grid">
@@ -36,7 +41,7 @@
       {{ partial "work-card.html" (dict "page" $p "eager" (lt $i 4)) }}
     {{ end }}
   </div>
-  <p class="album-empty" id="album-empty" hidden>没有找到符合条件的作品，换个关键词试试。</p>
+  <p class="album-empty" id="album-empty" hidden>{{ T "noResults" }}</p>
 </div>
 
 <script>
@@ -59,7 +64,7 @@
       card.hidden = !match;
       if (match) shown++;
     });
-    countEl.textContent = '共 ' + shown + ' 幅作品';
+    countEl.textContent = countEl.getAttribute('data-template').replace('%d', shown);
     emptyEl.hidden = shown !== 0;
   }
 

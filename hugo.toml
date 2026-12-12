@@ -1,36 +1,11 @@
 baseURL = 'https://gaozubing.cn/'
-languageCode = 'zh-cn'
+defaultContentLanguage = 'zh'
+defaultContentLanguageInSubdir = false
 theme = 'gallery'
 title = '高祖兵山水画廊'
 
-[menus]
-  [[menus.main]]
-    name = "首页"
-    url = "/"
-    weight = 1
-  [[menus.main]]
-    name = "作品一览"
-    url = "/albums/"
-    weight = 10
-  [[menus.main]]
-    name = "画家简介"
-    url = "/about/"
-    weight = 20
-  [[menus.main]]
-    name = "联系・购买"
-    url = "/contact/"
-    weight = 30
-  [[menus.main]]
-    name = "投稿"
-    url = "/submit/"
-    weight = 40
-
 [params]
   defaultTheme = 'light'
-  description = "高祖兵山水画廊：原创古风山水画、国画水墨作品展示，部分作品接受收藏咨询与少量私人定制。"
-  artistName = "高祖兵"
-  artistBio = "高祖兵，生于河南罗山，长期研习传统山水画，擅长以淡墨渲染层峦叠嶂与云烟流动。作品多以中原山川为源，取河南丘陵、河谷与乡野之气象入画。以稳健笔墨写自然之形，借中原风土呈山水的浑厚、静逸与开阔。"
-  keywords = ["山水画", "国画", "古风山水", "水墨画", "高祖兵", "中国画"]
   wechat = "IanShanshui"
   email = "guanyizhaoian@gmail.com"
 
@@ -43,3 +18,99 @@ title = '高祖兵山水画廊'
 [imaging]
   quality = 82
   resampleFilter = "Lanczos"
+
+# ---------------- 中文（默认语言，根路径） ----------------
+[languages.zh]
+  languageName = '中文'
+  languageCode = 'zh-cn'
+  weight = 1
+  title = '高祖兵山水画廊'
+  [languages.zh.params]
+    description = "高祖兵山水画廊：原创古风山水画、国画水墨作品展示，部分作品接受收藏咨询与少量私人定制。"
+    artistName = "高祖兵"
+    artistBio = "高祖兵，生于河南罗山，长期研习传统山水画，擅长以淡墨渲染层峦叠嶂与云烟流动。作品多以中原山川为源，取河南丘陵、河谷与乡野之气象入画。以稳健笔墨写自然之形，借中原风土呈山水的浑厚、静逸与开阔。"
+    keywords = ["山水画", "国画", "古风山水", "水墨画", "高祖兵", "中国画", "山水画收藏", "私人定制山水画", "原创国画", "水墨山水"]
+  [[languages.zh.menus.main]]
+    name = "首页"
+    url = "/"
+    weight = 1
+  [[languages.zh.menus.main]]
+    name = "作品一览"
+    url = "/albums/"
+    weight = 10
+  [[languages.zh.menus.main]]
+    name = "画家简介"
+    url = "/about/"
+    weight = 20
+  [[languages.zh.menus.main]]
+    name = "联系・购买"
+    url = "/contact/"
+    weight = 30
+  [[languages.zh.menus.main]]
+    name = "投稿"
+    url = "/submit/"
+    weight = 40
+
+# ---------------- English ----------------
+[languages.en]
+  languageName = 'English'
+  languageCode = 'en'
+  weight = 2
+  title = 'Gao Zubing Landscape Gallery'
+  [languages.en.params]
+    description = "Gao Zubing Landscape Gallery: original Chinese shanshui landscape paintings in ink and colour. Selected works available for collection; limited private commissions accepted."
+    artistName = "Gao Zubing"
+    artistBio = "Gao Zubing was born in Luoshan, Henan, and has studied traditional Chinese landscape painting for many years. His work renders layered peaks and drifting mist in pale ink, drawing on the hills, river valleys and villages of the Central Plains — solid brushwork, a sense of grandeur, stillness and openness rooted in his native landscape."
+    keywords = ["Chinese landscape painting", "shanshui", "ink painting", "Gao Zubing", "Chinese art", "original Chinese painting", "landscape painting for sale", "commission Chinese painting", "ink and colour", "guohua"]
+  [[languages.en.menus.main]]
+    name = "Home"
+    url = "/en/"
+    weight = 1
+  [[languages.en.menus.main]]
+    name = "Works"
+    url = "/en/albums/"
+    weight = 10
+  [[languages.en.menus.main]]
+    name = "About the Artist"
+    url = "/en/about/"
+    weight = 20
+  [[languages.en.menus.main]]
+    name = "Contact & Purchase"
+    url = "/en/contact/"
+    weight = 30
+  [[languages.en.menus.main]]
+    name = "Submit"
+    url = "/en/submit/"
+    weight = 40
+
+# ---------------- 日本語 ----------------
+[languages.ja]
+  languageName = '日本語'
+  languageCode = 'ja'
+  weight = 3
+  title = '高祖兵 山水画廊'
+  [languages.ja.params]
+    description = "高祖兵山水画廊：中国の伝統的な山水画・水墨画の原画展示。一部作品はコレクション相談可、少量のプライベート注文制作も受付中。"
+    artistName = "高祖兵"
+    artistBio = "高祖兵は河南・羅山出身。長年、伝統的な中国山水画を研鑽し、淡墨で重なり合う峰々と雲煙の流れを描く。題材は中原の山川に源を持ち、河南の丘陵・河谷・村落の気象を画面に取り入れる。確かな筆墨で自然の形を写し、中原の風土から山水の重厚さ・静けさ・広がりを表現する。"
+    keywords = ["山水画", "中国山水画", "水墨画", "高祖兵", "中国画", "国画", "山水画 原画", "水墨山水", "注文制作", "中国美術"]
+  [[languages.ja.menus.main]]
+    name = "ホーム"
+    url = "/ja/"
+    weight = 1
+  [[languages.ja.menus.main]]
+    name = "作品一覧"
+    url = "/ja/albums/"
+    weight = 10
+  [[languages.ja.menus.main]]
+    name = "画家紹介"
+    url = "/ja/about/"
+    weight = 20
+  [[languages.ja.menus.main]]
+    name = "連絡・購入"
+    url = "/ja/contact/"
+    weight = 30
+  [[languages.ja.menus.main]]
+    name = "投稿"
+    url = "/ja/submit/"
+    weight = 40

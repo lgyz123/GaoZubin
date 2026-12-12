@@ -14,7 +14,7 @@
   <a href="{{ $page.RelPermalink }}">
     {{ with $cover }}
       <span class="album-card-media">
-        {{ partial "painting-img.html" (dict "src" .image "alt" (printf "高祖兵山水画《%s》" $page.Title) "eager" $eager) }}
+        {{ partial "painting-img.html" (dict "src" .image "alt" (printf (T "paintingAlt") $page.Title) "eager" $eager) }}
       </span>
     {{ end }}
     <h3>{{ $page.Title }}</h3>

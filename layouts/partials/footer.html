@@ -1,26 +1,25 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-left">
-      <p class="footer-brand">高祖兵 · 山水画廊</p>
+      <p class="footer-brand">{{ T "footerBrand" }}</p>
       <p class="footer-copy">© {{ now.Year }} Gao Zubing. All rights reserved.</p>
     </div>
 
     <div class="footer-center">
       <p class="footer-note">
-        所有作品均为独幅原创。部分作品接受收藏咨询与少量私人定制，
-        详情见<a href="/contact/">联系・购买</a>。
+        {{ T "footerNote" }}<a href="{{ "/contact/" | relLangURL }}">{{ T "footerContact" }}</a>
       </p>
     </div>
 
     <div class="footer-right">
       <div class="footer-social">
         <a href="{{ .Site.Params.social.douyin }}" target="_blank" rel="noopener"
-           aria-label="抖音 · 高祖兵山水（新窗口打开）">
+           aria-label="{{ T "douyinLabel" }}">
           <img src="/icons/douyin.svg" alt="" class="icon-douyin" width="26" height="26">
-          <span>抖音</span>
+          <span>{{ T "douyin" }}</span>
         </a>
       </div>
-      <p class="footer-admin"><a href="/admin/">管理者登录</a></p>
+      <p class="footer-admin"><a href="/admin/">{{ T "adminLogin" }}</a></p>
     </div>
   </div>
 </footer>

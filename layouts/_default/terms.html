@@ -1,6 +1,6 @@
 {{ define "main" }}
 <div class="taxonomy-terms">
-  <h1>作品分类</h1>
+  <h1>{{ T "categoriesTitle" }}</h1>
   <ul class="term-list">
     {{ range .Data.Terms.ByCount }}
       <li class="term-item">
