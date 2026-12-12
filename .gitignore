@@ -1,0 +1,11 @@
+# Hugo 构建产物（由 GitHub Actions 生成并部署，不要提交）
+public/
+resources/_gen/
+.hugo_build.lock
+
+# 依赖与系统文件
+node_modules/
+.DS_Store
+
+# 旧同步脚本生成的图片副本（已改用 Hugo 图片处理）
+static/uploads/albums/
