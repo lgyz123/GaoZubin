@@ -1,0 +1,24 @@
+{{- $page := . }}
+{{- $eager := false }}
+{{- if reflect.IsMap . }}{{ $page = .page }}{{ $eager = .eager | default false }}{{ end }}
+{{- $photos := $page.Params.photos }}
+{{- $cover := false }}
+{{- range $photos }}{{ if .cover }}{{ $cover = . }}{{ end }}{{ end }}
+{{- if and (not $cover) $photos }}{{ $cover = index $photos 0 }}{{ end }}
+{{- $cats := $page.Params.categories | default slice }}
+{{- $keys := $page.Params.keywords | default slice }}
+{{- $all := union $cats $keys }}
+<article class="album-card"
+         data-categories="{{ delimit $all "," }}"
+         data-search="{{ lower (printf "%s %s %s" $page.Title (delimit $all " ") ($page.Params.description | default "")) }}">
+  <a href="{{ $page.RelPermalink }}">
+    {{ with $cover }}
+      <span class="album-card-media">
+        {{ partial "painting-img.html" (dict "src" .image "alt" (printf "高祖兵山水画《%s》" $page.Title) "eager" $eager) }}
+      </span>
+    {{ end }}
+    <h3>{{ $page.Title }}</h3>
+    {{ with $cats }}<p class="album-meta">{{ delimit . " / " }}</p>{{ end }}
+    {{ with $page.Params.description }}<p class="album-card-desc">{{ . }}</p>{{ end }}
+  </a>
+</article>

@@ -5,8 +5,8 @@ on:
     branches:
       - main
 
-permissions:          # ★★★ 这段是关键 ★★★
-  contents: write     # 允许 github-actions[bot] 往仓库里推分支
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -14,29 +14,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           submodules: true
 
-      - name: Setup Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: "3.x"
-
-      - name: Run sync script
-        run: python3 tools/sync_albums.py
-
       - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v2
+        uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: "0.135.0"
-          extensions: true
+          extended: true
 
       - name: Build
         run: hugo --minify
 
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./public

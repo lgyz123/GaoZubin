@@ -1,89 +1,48 @@
 {{ define "main" }}
-  <main class="home">
-    <!-- 顶部 Hero 区 -->
+  <div class="home">
     <section class="hero">
-      <div class="hero-inner">
-        <div class="hero-text">
-          <h1>高祖兵 · 山水画廊</h1>
-          <p class="hero-subtitle">
-              展示原创山水画作品，聚焦笔墨气韵与艺术表达。<br>
-              所有作品为独幅创作，不做复制或量产。<br>
-              部分作品接受收藏咨询，并接受少量私人定制创作（限名额）。
-          </p>
-          {{ with .Site.Params.artistBio }}
-            <a href="/about" class="site-artist-bio">{{ . | markdownify }}</a>
-          {{ end }}
-        </div>
-
-        <!-- 代表作品封面 -->
-        <div class="hero-image-wrap">
-          <img src="/uploads/风起云涌.JPG" alt="高祖兵山水画廊代表作品">
-        </div>
+      <div class="hero-text">
+        <h1>高祖兵 · 山水画廊</h1>
+        <p class="hero-subtitle">
+          展示原创山水画作品，聚焦笔墨气韵与艺术表达。<br>
+          所有作品为独幅创作，不做复制或量产。<br>
+          部分作品接受收藏咨询，并接受少量私人定制创作（限名额）。
+        </p>
+        <p class="hero-actions">
+          <a class="btn-primary" href="/albums/">浏览全部作品</a>
+          <a class="btn-ghost" href="/contact/">收藏咨询</a>
+        </p>
       </div>
+
+      <figure class="hero-image-wrap">
+        <a href="/albums/风起云涌/" aria-label="查看代表作品《风起云涌》">
+          {{ partial "painting-img.html" (dict
+            "src" "风起云涌.jpg"
+            "alt" "高祖兵山水画《风起云涌》：云海环绕的峭峰与孤松"
+            "sizes" "(max-width: 900px) 100vw, 520px"
+            "eager" true) }}
+        </a>
+        <figcaption>《风起云涌》 · 点击查看作品</figcaption>
+      </figure>
     </section>
 
-    <!-- 相册网格 -->
-    <section class="albums-section">
-      <h2>画册一览</h2>
+    <section class="artist-intro" aria-labelledby="artist-intro-title">
+      <h2 id="artist-intro-title">画家简介</h2>
+      <p>{{ .Site.Params.artistBio }}</p>
+      <p><a href="/about/">了解画家 →</a></p>
+    </section>
 
+    <section class="albums-section" aria-labelledby="latest-title">
+      <div class="section-head">
+        <h2 id="latest-title">最新作品</h2>
+        <a href="/albums/">全部 {{ len (where .Site.RegularPages "Section" "albums") }} 幅 →</a>
+      </div>
       <div class="album-grid">
-        {{ range where .Site.RegularPages "Section" "albums" }}
-          {{ $covers := where .Params.photos "cover" true }}
-          {{ $cover := cond (gt (len $covers) 0) (index $covers 0) nil }}
-
-          <article class="album-card">
-            <a href="{{ .RelPermalink }}">
-              {{ with $cover }}
-                {{ $src := .image }}
-                {{ if not (hasPrefix $src "/") }}
-                  {{ $src = printf "/uploads/albums/%s" $src }}
-                {{ end }}
-                <img src="{{ $src | relURL }}" alt="{{ .title }}国画 山水画 高祖兵">
-              {{ end }}
-              <h3>{{ .Title }}</h3>
-              {{ with .Params.description }}
-                <p>{{ . }}</p>
-              {{ end }}
-            </a>
-          </article>
+        {{ range first 12 (where .Site.RegularPages "Section" "albums").ByDate.Reverse }}
+          {{ partial "work-card.html" . }}
         {{ end }}
       </div>
+      <p class="section-more"><a class="btn-ghost" href="/albums/">查看全部作品</a></p>
     </section>
-
-  </main>
-{{ end }}
-
-{{ define "footer" }}
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-left">
-        <p class="footer-brand">高祖兵 · 山水画廊</p>
-        <p class="footer-copy">
-          © {{ now.Year }} Gao Zubing. All rights reserved.
-        </p>
-      </div>
-
-      <div class="footer-center">
-        <p class="footer-note">
-          部分作品接受咨询与收藏，详情可通过抖音或留言联系。<br> *温馨提示：点击图片查看大图哦！* <br>
-        </p>
-      </div>
-
-      <div class="footer-right">
-        <div class="footer-social">
-          <a href="https://www.douyin.com/user/48740764510"
-             target="_blank" rel="noopener"
-             title="抖音 · 高祖兵山水">
-            <img src="/icons/douyin.svg"
-                 alt="抖音"
-                 class="icon-douyin">
-          </a>
-        </div>
-
-        <p class="footer-admin">
-          <a href="/admin/">管理者登录</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+  </div>
 {{ end }}

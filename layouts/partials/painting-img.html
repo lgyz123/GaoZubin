@@ -1,0 +1,29 @@
+{{- /* 渲染一幅画：content/albums 里的图走 Hugo 图片处理（WebP 缩略图 + srcset），
+       CMS 上传到 /uploads/ 的图按原路径输出。
+       入参 dict: src(必填) alt sizes eager(bool) class */ -}}
+{{- $src := .src }}
+{{- $alt := .alt | default "" }}
+{{- $sizes := .sizes | default "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px" }}
+{{- if hasPrefix $src "/" }}
+  <img src="{{ $src | relURL }}" alt="{{ $alt }}"
+       {{ if .eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
+       decoding="async"{{ with .class }} class="{{ . }}"{{ end }}>
+{{- else }}
+  {{- $res := (site.GetPage "/albums").Resources.GetMatch $src }}
+  {{- if $res }}
+    {{- $w1 := $res.Resize "480x webp q80" }}
+    {{- $w2 := $res.Resize "800x webp q80" }}
+    {{- $w3 := $res.Resize "1200x webp q82" }}
+    <img src="{{ $w2.RelPermalink }}"
+         srcset="{{ $w1.RelPermalink }} 480w, {{ $w2.RelPermalink }} 800w, {{ $w3.RelPermalink }} 1200w"
+         sizes="{{ $sizes }}"
+         width="{{ $w2.Width }}" height="{{ $w2.Height }}"
+         alt="{{ $alt }}"
+         {{ if .eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
+         decoding="async"{{ with .class }} class="{{ . }}"{{ end }}>
+  {{- else }}
+    <img src="{{ printf "/uploads/albums/%s" $src | relURL }}" alt="{{ $alt }}"
+         {{ if .eager }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}
+         decoding="async"{{ with .class }} class="{{ . }}"{{ end }}>
+  {{- end }}
+{{- end }}

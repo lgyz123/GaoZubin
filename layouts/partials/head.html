@@ -1,0 +1,63 @@
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {{- $siteTitle := .Site.Title }}
+  {{- $pageTitle := cond .IsHome (printf "%s | 古风山水画 | 国画作品展示与收藏" $siteTitle) (printf "%s - %s" .Title $siteTitle) }}
+  {{- $desc := .Description | default .Site.Params.description }}
+  <title>{{ $pageTitle }}</title>
+  <link rel="canonical" href="{{ .Permalink }}" />
+  <meta name="description" content="{{ $desc | plainify }}" />
+  <meta name="keywords" content="{{ delimit (.Params.keywords | default .Site.Params.keywords) `, ` }}" />
+  <meta name="theme-color" content="#f6f1e7" />
+  {{ if .Params.private }}
+    <meta name="robots" content="noindex, nofollow" />
+  {{ else }}
+    <meta name="robots" content="index, follow" />
+  {{ end }}
+  <link rel="icon" type="image/svg+xml" href="{{ "images/favicon.svg" | relURL }}" />
+  <link rel="icon" type="image/png" href="{{ "images/favicon.png" | relURL }}" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ "images/apple-touch-icon.png" | relURL }}" />
+  {{- /* Open Graph */}}
+  {{- $ogImage := "" }}
+  {{- with (site.GetPage "/albums").Resources.GetMatch "风起云涌.jpg" }}
+    {{- $ogImage = (.Resize "1200x jpg q82").Permalink }}
+  {{- end }}
+  <meta property="og:type" content="{{ cond (eq .Kind "page") "article" "website" }}" />
+  <meta property="og:title" content="{{ $pageTitle }}" />
+  <meta property="og:description" content="{{ $desc | plainify }}" />
+  <meta property="og:url" content="{{ .Permalink }}" />
+  <meta property="og:site_name" content="{{ $siteTitle }}" />
+  <meta property="og:locale" content="zh_CN" />
+  {{ with $ogImage }}<meta property="og:image" content="{{ . }}" />{{ end }}
+  <meta name="twitter:card" content="summary_large_image" />
+  {{ range .AlternativeOutputFormats -}}
+    {{ printf `<link rel="%s" type="%s" href="%s" title="%s" />` .Rel .MediaType.Type .Permalink $.Site.Title | safeHTML }}
+  {{ end -}}
+  {{ $css := resources.Get "/css/main.scss" | toCSS | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" />
+  {{ $params := dict
+    "closeTitle" (i18n "closeTitle")
+    "zoomTitle" (i18n "zoomTitle")
+    "arrowPrevTitle" (i18n "arrowPrevTitle")
+    "arrowNextTitle" (i18n "arrowNextTitle")
+    "errorMsg" (i18n "errorMsg")
+    "downloadTitle" (i18n "downloadTitle")
+    "boxSpacing" (default 8 .Site.Params.gallery.boxSpacing)
+    "targetRowHeight" (default 288 .Site.Params.gallery.targetRowHeight)
+    "targetRowHeightTolerance" (default 0.25 .Site.Params.gallery.targetRowHeightTolerance)
+    "enableDownload" (default true .Params.build.publishResources)
+  }}
+  {{ $js := resources.Get "js/main.js" | js.Build (dict "minify" true "params" $params) | resources.Fingerprint }}
+  <script src="{{ $js.RelPermalink }}" defer></script>
+  {{ if .IsHome }}
+    {{ $ld := dict
+      "@context" "https://schema.org"
+      "@type" "Person"
+      "name" .Site.Params.artistName
+      "description" .Site.Params.artistBio
+      "url" .Site.BaseURL
+      "sameAs" (slice .Site.Params.social.douyin)
+    }}
+    <script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>
+  {{ end }}
+</head>

@@ -1,95 +1,87 @@
 {{ define "main" }}
-<main class="album">
-
-  <!-- 标题 -->
+<div class="album">
+  <p class="album-back"><a href="/albums/">← 返回作品一览</a></p>
   <h1>{{ .Title }}</h1>
 
-  <!-- 描述 -->
+  {{ $cats := .Params.categories | default slice }}
+  {{ $keys := .Params.keywords | default slice }}
+  {{ with union $cats $keys }}
+    <ul class="album-tags" aria-label="题材">
+      {{ range . }}<li>{{ . }}</li>{{ end }}
+    </ul>
+  {{ end }}
+
   {{ with .Params.description }}
     <p class="album-desc">{{ . }}</p>
   {{ end }}
 
-  <!-- 图片网格 -->
-  <div class="photo-grid">
+  <div class="photo-list">
     {{ range .Params.photos }}
       {{ $src := .image }}
-      {{ if not (hasPrefix $src "/") }}
-        {{ $src = printf "/uploads/albums/%s" $src }}
-      {{ end }}
-
-      <figure class="photo-item">
-        <!-- Lightbox 链接 -->
-        <a href="{{ $src | relURL }}" 
-           class="glightbox" 
-           data-gallery="album">
-          <img src="{{ $src | relURL }}" alt="{{ .title }}">
-        </a>
-
-        <!-- 文字说明 -->
-        {{ if or .title .desc }}
-          <figcaption>
-            {{ if .title }}<strong>{{ .title }}</strong>{{ end }}
-            {{ if .desc }}<div class="photo-desc">{{ .desc }}</div>{{ end }}
-          </figcaption>
+      {{ $original := "" }}
+      {{ if hasPrefix $src "/" }}
+        {{ $original = $src | relURL }}
+      {{ else }}
+        {{ with (site.GetPage "/albums").Resources.GetMatch $src }}
+          {{ $original = .RelPermalink }}
+        {{ else }}
+          {{ $original = printf "/uploads/albums/%s" $src | relURL }}
         {{ end }}
+      {{ end }}
+      <figure class="photo-item">
+        <a href="{{ $original }}" target="_blank" rel="noopener"
+           aria-label="查看《{{ $.Title }}》原图（新窗口打开）">
+          {{ partial "painting-img.html" (dict
+            "src" $src
+            "alt" (printf "高祖兵山水画《%s》" $.Title)
+            "sizes" "(max-width: 900px) 100vw, 860px"
+            "eager" true) }}
+        </a>
+        <figcaption>
+          <span class="photo-hint">点击图片查看原图</span>
+          {{ with .desc }}<div class="photo-desc">{{ . | markdownify }}</div>{{ end }}
+        </figcaption>
       </figure>
-
     {{ end }}
   </div>
 
-  <!-- Giscus 评论 -->
-  <script src="https://giscus.app/client.js"
-          data-repo="lgyz123/GaoZubin"
-          data-repo-id="R_kgDOQbM8gg"
-          data-category="[在此输入分类名]"
-          data-category-id="[在此输入分类 ID]"
-          data-mapping="pathname"
-          data-strict="0"
-          data-reactions-enabled="1"
-          data-emit-metadata="0"
-          data-input-position="bottom"
-          data-theme="preferred_color_scheme"
-          data-lang="zh-CN"
-          crossorigin="anonymous"
-          async>
-  </script>
+  <section class="inquiry" aria-labelledby="inquiry-title">
+    <h2 id="inquiry-title">咨询这幅画</h2>
+    <p>《{{ .Title }}》为独幅原创。收藏、尺寸与价格咨询，或私人定制意向，欢迎联系：</p>
+    <p class="inquiry-actions">
+      <button type="button" class="btn-primary" id="copy-wechat"
+              data-wechat="{{ .Site.Params.wechat }}">复制微信号 {{ .Site.Params.wechat }}</button>
+      <a class="btn-ghost" href="mailto:{{ .Site.Params.email }}?subject={{ printf "收藏咨询：《%s》" .Title | urlquery }}">邮件咨询</a>
+      <a class="btn-ghost" href="/contact/">购买须知</a>
+    </p>
+    <p class="inquiry-note" id="copy-wechat-note" role="status"></p>
+  </section>
 
+  <nav class="album-pager" aria-label="相邻作品">
+    {{ with .PrevInSection }}
+      <a href="{{ .RelPermalink }}">← 上一幅：{{ .Title }}</a>
+    {{ end }}
+    {{ with .NextInSection }}
+      <a href="{{ .RelPermalink }}">下一幅：{{ .Title }} →</a>
+    {{ end }}
+  </nav>
+</div>
 
-
-</main>
-{{ end }}
-
-{{ define "footer" }}
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-left">
-        <p class="footer-brand">高祖兵 · 山水画廊</p>
-        <p class="footer-copy">
-          © {{ now.Year }} Gao Zubing. All rights reserved.
-        </p>
-      </div>
-
-      <div class="footer-center">
-        <p class="footer-note">
-          部分作品接受咨询与收藏，详情可通过抖音或留言联系。<br> *温馨提示：点击图片查看大图哦！* <br>
-        </p>
-      </div>
-
-      <div class="footer-right">
-        <div class="footer-social">
-          <a href="https://www.douyin.com/user/48740764510"
-             target="_blank" rel="noopener"
-             title="抖音 · 高祖兵山水">
-            <img src="/icons/douyin.svg"
-                 alt="抖音"
-                 class="icon-douyin">
-          </a>
-        </div>
-
-        <p class="footer-admin">
-          <a href="/admin/">管理者登录</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+<script>
+(function () {
+  var btn = document.getElementById('copy-wechat');
+  var note = document.getElementById('copy-wechat-note');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var id = btn.getAttribute('data-wechat');
+    function done() { note.textContent = '微信号已复制，添加时请备注「水墨画」。'; }
+    function fallback() { note.textContent = '微信号：' + id + '（添加请备注「水墨画」）'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(id).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
 {{ end }}

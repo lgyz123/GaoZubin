@@ -1,29 +1,26 @@
 <footer class="site-footer">
-  {{ partialCached "social-icons.html" . }}
+  <div class="footer-inner">
+    <div class="footer-left">
+      <p class="footer-brand">高祖兵 · 山水画廊</p>
+      <p class="footer-copy">© {{ now.Year }} Gao Zubing. All rights reserved.</p>
+    </div>
 
-  <section class="footer-inner">
-    <p class="footer-copy">
-      {{ with .Site.Copyright }}
-        {{ . }}
-      {{ else }}
-        © {{ now.Year }} 高祖兵 · 山水画廊
-      {{ end }}
-    </p>
+    <div class="footer-center">
+      <p class="footer-note">
+        所有作品均为独幅原创。部分作品接受收藏咨询与少量私人定制，
+        详情见<a href="/contact/">联系・购买</a>。
+      </p>
+    </div>
 
-    <p class="footer-note">
-      部分作品接受咨询与收藏，详情请见「联系」页面。
-    </p>
-
-    <p class="footer-menu">
-      {{ range .Site.Menus.footer }}
-        <a {{ with .Params.rel -}}rel="{{ . }}"{{ end -}} href="{{ .URL }}">
-          {{ .Name }}
+    <div class="footer-right">
+      <div class="footer-social">
+        <a href="{{ .Site.Params.social.douyin }}" target="_blank" rel="noopener"
+           aria-label="抖音 · 高祖兵山水（新窗口打开）">
+          <img src="/icons/douyin.svg" alt="" class="icon-douyin" width="26" height="26">
+          <span>抖音</span>
         </a>
-      {{ end }}
-    </p>
-
-    <p class="footer-admin">
-      <a href="/admin/">管理者登录</a>
-    </p>
-  </section>
+      </div>
+      <p class="footer-admin"><a href="/admin/">管理者登录</a></p>
+    </div>
+  </div>
 </footer>

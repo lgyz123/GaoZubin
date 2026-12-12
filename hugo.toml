@@ -1,34 +1,45 @@
 baseURL = 'https://gaozubing.cn/'
 languageCode = 'zh-cn'
 theme = 'gallery'
-title = '高祖兵山水画廊 | 古风山水画 | 国画作品展示与收藏'
-description = "高祖兵山水画廊：古风国画、山水画作品展示，原创水墨艺术欣赏与收藏。"
-[menus]
+title = '高祖兵山水画廊'
 
+[menus]
   [[menus.main]]
     name = "首页"
-    url  = "/"
+    url = "/"
     weight = 1
-
   [[menus.main]]
     name = "作品一览"
-    url  = "/albums/"
+    url = "/albums/"
     weight = 10
-
+  [[menus.main]]
+    name = "画家简介"
+    url = "/about/"
+    weight = 20
   [[menus.main]]
     name = "联系・购买"
-    url  = "/contact/"
+    url = "/contact/"
     weight = 30
+  [[menus.main]]
+    name = "投稿"
+    url = "/submit/"
+    weight = 40
 
 [params]
-	defaultTheme = 'default'
-	customCSS = ["css/custom.css"]
-	artistName = "高祖兵"
-	artistBio = "高祖兵，生于河南罗山，长期研习传统山水画，擅长以淡墨渲染层峦叠嶂与云烟流动。作品多以中原山川为源，取河南丘陵、河谷与乡野之气象入画。以稳健笔墨写自然之形，借中原风土呈山水的浑厚、静逸与开阔。"
-	keywords = ["山水画", "国画", "古风山水", "水墨画", "高祖兵", "中国画"]
+  defaultTheme = 'light'
+  description = "高祖兵山水画廊：原创古风山水画、国画水墨作品展示，部分作品接受收藏咨询与少量私人定制。"
+  artistName = "高祖兵"
+  artistBio = "高祖兵，生于河南罗山，长期研习传统山水画，擅长以淡墨渲染层峦叠嶂与云烟流动。作品多以中原山川为源，取河南丘陵、河谷与乡野之气象入画。以稳健笔墨写自然之形，借中原风土呈山水的浑厚、静逸与开阔。"
+  keywords = ["山水画", "国画", "古风山水", "水墨画", "高祖兵", "中国画"]
+  wechat = "IanShanshui"
+  email = "guanyizhaoian@gmail.com"
+
 [params.social]
   douyin = "https://www.douyin.com/user/48740764510"
 
 [taxonomies]
   category = "categories"
-  tag      = "tags"
+
+[imaging]
+  quality = 82
+  resampleFilter = "Lanczos"

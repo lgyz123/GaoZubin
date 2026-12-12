@@ -1,148 +1,77 @@
 {{ define "main" }}
-<main class="albums">
+<div class="albums">
   <h1>{{ .Title }}</h1>
+  {{ with .Params.description }}<p class="albums-desc">{{ . }}</p>{{ end }}
 
-  <!-- 搜索栏 -->
-  <section class="album-tools">
-    <div class="album-search-wrapper">
-      <input id="album-search" type="search"
-             placeholder="搜索标题 / 分类 / 描述…" aria-label="搜索作品" />
-    </div>
+  {{ $pages := .Pages.ByDate.Reverse }}
 
-    {{/* =======================================
-         收集所有分类，合并拆分
-       ======================================= */}}
-
-    {{ $rawCats := slice }}
-
-    {{ range where .Site.RegularPages "Section" "albums" }}
-      {{ with .Params.categories }}
-        {{ range . }}{{ $rawCats = $rawCats | append . }}{{ end }}
-      {{ end }}
-      {{ with .Params.category }}
-        {{ $rawCats = $rawCats | append . }}
-      {{ end }}
+  {{/* 统计分类/关键词出现次数，只把常见题材做成筛选按钮，其余靠搜索 */}}
+  {{ $counts := dict }}
+  {{ range $pages }}
+    {{ range union (.Params.categories | default slice) (.Params.keywords | default slice) }}
+      {{ $counts = merge $counts (dict . (add (index $counts . | default 0) 1)) }}
     {{ end }}
+  {{ end }}
+  {{ $facets := slice "山水" "写意山水" "设色山水" "水墨设色山水" "花鸟" "云海" "云雾意境" "横幅" "竖幅" "人物" "乡村田园" "瀑布" }}
 
-    {{/* 把所有分隔符替换成逗号，再 split */}}
-
-    {{ $keywords := slice }}
-
-    {{ range $rawCats }}
-      {{ $clean := replaceRE "[/，,;；]+" "," . }}
-      {{ $parts := split $clean "," }}
-
-      {{ range $p := $parts }}
-        {{ if and $p (ne $p "") }}
-          {{ $keywords = $keywords | append $p }}
+  <section class="album-tools" aria-label="作品搜索与筛选">
+    <div class="album-search-wrapper">
+      <label class="visually-hidden" for="album-search">搜索作品</label>
+      <input id="album-search" type="search" autocomplete="off"
+             placeholder="搜索标题 / 题材 / 描述…" />
+    </div>
+    <div class="album-filters" role="group" aria-label="按题材筛选">
+      <button type="button" class="filter-btn is-active" data-category="all" aria-pressed="true">全部</button>
+      {{ range $facets }}
+        {{ if ge (index $counts . | default 0) 2 }}
+          <button type="button" class="filter-btn" data-category="{{ . }}" aria-pressed="false">{{ . }}</button>
         {{ end }}
       {{ end }}
-    {{ end }}
-
-    {{ $cats := uniq $keywords | sort }}
-
-    <div class="album-filters">
-      <button class="filter-btn is-active" data-category="all">全部</button>
-
-      {{ range $cat := $cats }}
-        <button class="filter-btn" data-category="{{ $cat | lower }}">{{ $cat }}</button>
-      {{ end }}
     </div>
+    <p class="album-count" id="album-count" role="status">共 {{ len $pages }} 幅作品</p>
   </section>
 
-
-  <!-- 图片网格 -->
-  <div class="album-grid">
-    {{ range .Pages }}
-
-      {{/* 封面 */}}
-      {{ $photos := .Params.photos }}
-      {{ $cover := index $photos 0 }}
-      {{ $covers := where $photos "cover" true }}
-      {{ if gt (len $covers) 0 }}{{ $cover = index $covers 0 }}{{ end }}
-
-      {{/* 当前作品分类 */}}
-      {{ $raw := slice }}
-
-      {{ with .Params.categories }}
-        {{ range . }}{{ $raw = $raw | append . }}{{ end }}
-      {{ end }}
-
-      {{ with .Params.category }}
-        {{ $raw = $raw | append . }}
-      {{ end }}
-
-      {{/* 同样的方法拆分 */}}
-      {{ $keys := slice }}
-
-      {{ range $raw }}
-        {{ $clean := replaceRE "[/，,;；]+" "," . }}
-        {{ $parts := split $clean "," }}
-
-        {{ range $p := $parts }}
-          {{ if and $p (ne $p "") }}
-            {{ $keys = $keys | append $p }}
-          {{ end }}
-        {{ end }}
-      {{ end }}
-
-      {{ $catStr := delimit (uniq $keys) "," }}
-
-      <article class="album-card" data-categories="{{ $catStr | lower }}">
-        <a href="{{ .RelPermalink }}">
-
-          {{ with $cover }}
-            {{ $src := .image }}
-            {{ if not (hasPrefix $src "/") }}
-              {{ $src = printf "/uploads/albums/%s" $src }}
-            {{ end }}
-            <img src="{{ $src | relURL }}" alt="{{ .title }}" />
-          {{ end }}
-
-          <h2>{{ .Title }}</h2>
-
-          <p class="album-meta">
-            {{ with .Params.categories }}{{ delimit . " / " }}{{ end }}
-            {{ with .Params.category }}{{ . }}{{ end }}
-          </p>
-
-          <p>{{ .Params.description }}</p>
-        </a>
-      </article>
-
+  <div class="album-grid" id="album-grid">
+    {{ range $i, $p := $pages }}
+      {{ partial "work-card.html" (dict "page" $p "eager" (lt $i 4)) }}
     {{ end }}
   </div>
-</main>
+  <p class="album-empty" id="album-empty" hidden>没有找到符合条件的作品，换个关键词试试。</p>
+</div>
 
-<!-- 搜索 & 分类过滤 -->
 <script>
-(function() {
-  const searchInput = document.getElementById('album-search');
-  const filterButtons = document.querySelectorAll('.filter-btn');
-  const cards = document.querySelectorAll('.album-card');
+(function () {
+  var searchInput = document.getElementById('album-search');
+  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#album-grid .album-card'));
+  var countEl = document.getElementById('album-count');
+  var emptyEl = document.getElementById('album-empty');
 
   function applyFilter() {
-    const q = (searchInput && searchInput.value || '').toLowerCase();
-    const active = document.querySelector('.filter-btn.is-active');
-    const cat = active ? active.getAttribute('data-category') : 'all';
-
-    cards.forEach(card => {
-      const text = card.innerText.toLowerCase();
-      const cats = (card.getAttribute('data-categories') || '').toLowerCase().split(',');
-
-      const matchCat = (cat === 'all') || cats.includes(cat);
-      const matchText = !q || text.includes(q);
-
-      card.style.display = (matchCat && matchText) ? '' : 'none';
+    var q = (searchInput.value || '').trim().toLowerCase();
+    var active = document.querySelector('.filter-btn.is-active');
+    var cat = active ? active.getAttribute('data-category') : 'all';
+    var shown = 0;
+    cards.forEach(function (card) {
+      var cats = (card.getAttribute('data-categories') || '').split(',');
+      var text = card.getAttribute('data-search') || '';
+      var match = (cat === 'all' || cats.indexOf(cat) !== -1) && (!q || text.indexOf(q) !== -1);
+      card.hidden = !match;
+      if (match) shown++;
     });
+    countEl.textContent = '共 ' + shown + ' 幅作品';
+    emptyEl.hidden = shown !== 0;
   }
 
-  if (searchInput) searchInput.addEventListener('input', applyFilter);
-
-  filterButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterButtons.forEach(b => b.classList.remove('is-active'));
+  searchInput.addEventListener('input', applyFilter);
+  filterButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      filterButtons.forEach(function (b) {
+        b.classList.remove('is-active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('is-active');
+      btn.setAttribute('aria-pressed', 'true');
       applyFilter();
     });
   });

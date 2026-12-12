@@ -1,13 +1,12 @@
 {
   "name": "gaozubin",
   "version": "1.0.0",
-  "description": "",
+  "description": "高祖兵山水画廊（gaozubing.cn）Hugo 站点",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "sync-albums": "python3 tools/sync_albums.py",
-    "build": "npm run sync-albums && hugo"
+    "build": "hugo --minify",
+    "dev": "hugo server -D"
   },
   "repository": {
     "type": "git",
@@ -19,7 +18,7 @@
   "bugs": {
     "url": "https://github.com/lgyz123/GaoZubin/issues"
   },
-  "homepage": "https://github.com/lgyz123/GaoZubin#readme",
+  "homepage": "https://gaozubing.cn",
   "devDependencies": {
     "decap-server": "^3.4.0"
   }
